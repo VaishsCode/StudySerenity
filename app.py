@@ -124,13 +124,11 @@ def spotify(query):
 # (title, type, description, link, mood_min, mood_max)
 SEED_RECOMMENDATIONS = [
     # Music
+    # Music
     ("Gentle piano to settle your mind", "music",
      "Slow instrumental piano, for example Ludovico Einaudi or Max Richter. "
      "Give it five quiet minutes with your eyes closed.",
      spotify("Ludovico Einaudi"), 1, 2),
-    ("Soft acoustic songs", "music",
-     "Warm, slow acoustic music such as Anuv Jain. Good company when "
-     "everything feels heavy.", spotify("Anuv Jain"), 1, 3),
     ("Ambient sound for calm", "music",
      "Ambient music like Brian Eno has no sharp beats and nothing to follow. "
      "Let it run in the background while you rest.",
@@ -138,15 +136,16 @@ SEED_RECOMMENDATIONS = [
     ("Lo-fi beats for focus", "music",
      "Steady, wordless lo-fi to sit down and start studying.",
      spotify("lofi beats"), 2, 4),
-    ("Feel-good acoustic", "music",
-     "Easy, bright acoustic songs such as Prateek Kuhad.",
-     spotify("Prateek Kuhad"), 3, 5),
-    ("Upbeat energy", "music",
-     "Turn up something lively, for example A. R. Rahman's upbeat tracks, "
-     "and use the good mood well.", spotify("A R Rahman upbeat"), 4, 5),
-    ("A happy playlist", "music",
-     "Put on a feel-good playlist and sing along for a few minutes.",
-     spotify("feel good hits"), 4, 5),
+    ("Personal playlist 1", "music",
+     "Your saved Spotify playlist for whenever you want something familiar.",
+     "https://open.spotify.com/playlist/7uQG9XEXBODaHugiHrCw0g?si=9706556eadfb4c40", 2, 5),
+    ("Personal playlist 2", "music",
+     "Your saved Spotify playlist for shifting the mood.",
+     "https://open.spotify.com/playlist/0RJfgXMkR6ypQVtbBUX2M6?si=4fd2faf15cc648a2", 2, 5),
+    ("Personal playlist 3", "music",
+     "Your saved Spotify playlist for an easy listen.",
+     "https://open.spotify.com/playlist/20LjYwDmRTEhVbhvX5Btit?si=d7dc464f36d14274", 3, 5),
+
     # Breathing
     ("Box breathing", "breathing",
      "Breathe in for 4, hold for 4, breathe out for 4, hold for 4. "
