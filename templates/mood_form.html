@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit entry' if entry else 'Log mood' }} | StudySerenity{% endblock %}
+{% block content %}
+{% set v_date = form.get('entry_date') or (entry['entry_date'] if entry else today) %}
+{% set v_sleep = form.get('sleep_hours') if form else (entry['sleep_hours'] if entry and entry['sleep_hours'] is not none else '') %}
+{% set v_note = form.get('note') if form else (entry['note'] if entry and entry['note'] else '') %}
+<div class="ss-card" style="max-width: 720px; margin: 1rem auto;">
+  <h1 class="h2 mb-1">{{ 'Edit this entry' if entry else 'How are you feeling?' }}</h1>
+  <p class="text-soft">Choose the stone that fits best right now. There is no right answer.</p>
+  <form method="post" novalidate>
+    <div class="stones" role="radiogroup" aria-label="Mood">
+      {% for n in range(1, 6) %}
+        <input type="radio" class="stone-input" name="mood_score" id="mood{{ n }}" value="{{ n }}" {{ 'checked' if current_mood == n }} required>
+        <label class="stone stone-{{ n }}" for="mood{{ n }}">
+          <span class="stone-shape"></span>
+          <span>{{ mood_labels[n] }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <label class="form-label" for="entry_date">Date</label>
+        <input class="form-control" type="date" id="entry_date" name="entry_date" value="{{ v_date }}" max="{{ today }}" required>
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="sleep_hours">Hours slept last night</label>
+        <input class="form-control" type="number" id="sleep_hours" name="sleep_hours" min="0" max="24" step="0.5" value="{{ v_sleep }}" placeholder="For example 7">
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="note">A line about your day (optional)</label>
+      <textarea class="form-control" id="note" name="note" rows="3" maxlength="500">{{ v_note }}</textarea>
+      <div class="form-text">Only you can see this.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn-tide" type="submit">{{ 'Save changes' if entry else 'Save mood' }}</button>
+      <a class="btn-quiet text-decoration-none" href="{{ url_for('mood_history') if entry else url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

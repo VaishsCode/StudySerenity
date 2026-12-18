@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | StudySerenity{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 mb-1">Hello, {{ g.user['name'].split()[0] }}</h1>
+    <p class="text-soft mb-0">Here is how the last couple of weeks have looked.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn-tide text-decoration-none" href="{{ url_for('mood_new') }}">Log today's mood</a>
+    <a class="btn-quiet text-decoration-none" href="{{ url_for('stress') }}">Stress check</a>
+    <a class="btn-quiet text-decoration-none" href="{{ url_for('relax') }}">Relax</a>
+  </div>
+</div>
+
+{% if low_streak %}
+<div class="support-note mb-4">
+  Your last three check-ins were low. That can be hard to carry alone. Talking to a friend, family member or counsellor can help,
+  and <a href="{{ url_for('helplines') }}">free helplines</a> are open day and night. Tele-MANAS: <a href="tel:14416">14416</a>.
+</div>
+{% endif %}
+
+{% if total == 0 %}
+<div class="ss-card text-center py-5">
+  <h2>Your first check-in starts the chart</h2>
+  <p class="text-soft mx-auto">Pick a stone for how you feel, add your sleep, and we will suggest something that fits.</p>
+  <a class="btn-tide text-decoration-none" href="{{ url_for('mood_new') }}">Log my first mood</a>
+</div>
+{% else %}
+<div class="stat-strip mb-4">
+  <div>
+    <div class="stat-value">{{ '%.1f' % week['mood'] if week['mood'] is not none else '-' }}</div>
+    <div class="stat-label">Average mood, last 7 days (out of 5)</div>
+  </div>
+  <div>
+    <div class="stat-value">{{ '%.1f' % week['sleep'] if week['sleep'] is not none else '-' }}</div>
+    <div class="stat-label">Average sleep, last 7 days (hours)</div>
+  </div>
+  <div>
+    <div class="stat-value">{{ week['n'] }}</div>
+    <div class="stat-label">Check-ins this week</div>
+  </div>
+  <div>
+    <div class="stat-value">{{ last_stress['level'] if last_stress else '-' }}</div>
+    <div class="stat-label">Latest stress check</div>
+  </div>
+</div>
+
+<div class="ss-card mb-4">
+  <h2 class="h4">Mood and sleep</h2>
+  <p class="text-soft">Your last {{ chart['labels']|length }} check-ins. Bars show hours slept, the line shows mood.</p>
+  <div class="chart-box"><canvas id="moodChart" aria-label="Chart of mood and sleep over time" role="img"></canvas></div>
+</div>
+
+<div class="ss-card">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h4 mb-0">Recent check-ins</h2>
+    <a href="{{ url_for('mood_history') }}">See all</a>
+  </div>
+  <div class="table-scroll">
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Mood</th><th>Sleep</th><th>Note</th></tr></thead>
+      <tbody>
+      {% for e in recent %}
+        <tr>
+          <td>{{ e['entry_date'] }}</td>
+          <td><span class="dot dot-{{ e['mood_score'] }}"></span>{{ mood_labels[e['mood_score']] }}</td>
+          <td>{{ '%.1f h' % e['sleep_hours'] if e['sleep_hours'] is not none else '-' }}</td>
+          <td>{{ e['note'] or '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if total > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const data = {{ chart|tojson }};
+  const labels = ['', 'Very low', 'Low', 'Okay', 'Good', 'Great'];
+  new Chart(document.getElementById('moodChart'), {
+    data: {
+      labels: data.labels,
+      datasets: [
+        { type: 'bar', label: 'Sleep (hours)', data: data.sleep, yAxisID: 'ySleep',
+          backgroundColor: 'rgba(111,104,181,0.28)', borderRadius: 4 },
+        { type: 'line', label: 'Mood', data: data.mood, yAxisID: 'yMood',
+          borderColor: '#2E7D78', backgroundColor: '#2E7D78', tension: 0.3, pointRadius: 4 }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        yMood: { min: 1, max: 5, position: 'left', ticks: { stepSize: 1, callback: v => labels[v] }, title: { display: true, text: 'Mood' } },
+        ySleep: { min: 0, max: 12, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Sleep (hours)' } }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}History | StudySerenity{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 mb-0">Your check-ins</h1>
+  <a class="btn-tide text-decoration-none" href="{{ url_for('mood_new') }}">Log mood</a>
+</div>
+{% if entries %}
+<div class="ss-card">
+  <div class="table-scroll">
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Mood</th><th>Sleep</th><th>Note</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for e in entries %}
+        <tr>
+          <td>{{ e['entry_date'] }}</td>
+          <td><span class="dot dot-{{ e['mood_score'] }}"></span>{{ mood_labels[e['mood_score']] }}</td>
+          <td>{{ '%.1f h' % e['sleep_hours'] if e['sleep_hours'] is not none else '-' }}</td>
+          <td>{{ e['note'] or '' }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn-quiet text-decoration-none py-1" href="{{ url_for('suggestions', entry=e['id']) }}">Ideas</a>
+            <a class="btn-quiet text-decoration-none py-1" href="{{ url_for('mood_edit', entry_id=e['id']) }}">Edit</a>
+            <form method="post" action="{{ url_for('mood_delete', entry_id=e['id']) }}" class="d-inline"
+                  onsubmit="return confirm('Delete this entry? This cannot be undone.');">
+              <button class="btn-quiet py-1" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="ss-card text-center py-5">
+  <h2>No check-ins yet</h2>
+  <p class="text-soft mx-auto">Your entries will appear here once you log your first mood.</p>
+  <a class="btn-tide text-decoration-none" href="{{ url_for('mood_new') }}">Log my first mood</a>
+</div>
+{% endif %}
+{% endblock %}

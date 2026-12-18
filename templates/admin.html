@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Admin | StudySerenity{% endblock %}
+{% block content %}
+<h1 class="h2">Admin</h1>
+<p class="text-soft">Manage the helplines and suggestions students see. {{ counts['users'] }} users, {{ counts['entries'] }} mood entries, {{ counts['checks'] }} stress checks.</p>
+
+<div class="ss-card mb-4">
+  <h2 class="h4">Helplines</h2>
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Phone</th><th>Where</th><th>Type</th><th>Checked on</th><th></th></tr></thead>
+      <tbody>
+      {% for h in helplines %}
+        <tr>
+          <td>{{ h['name'] }}</td><td>{{ h['phone'] }}</td><td>{{ h['city'] }}</td><td>{{ h['category'] }}</td><td>{{ h['verified_on'] or '-' }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('admin_helpline_delete', item_id=h['id']) }}" onsubmit="return confirm('Remove this helpline?');">
+              <button class="btn-quiet py-1" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3 class="h5 mt-3">Add a helpline</h3>
+  <p class="text-soft small">Only add numbers you have checked on an official website. Put today's date in "Checked on".</p>
+  <form method="post" action="{{ url_for('admin_helpline_add') }}" class="row g-2">
+    <div class="col-md-4"><input class="form-control" name="name" placeholder="Name" required></div>
+    <div class="col-md-3"><input class="form-control" name="phone" placeholder="Phone" required></div>
+    <div class="col-md-2"><input class="form-control" name="city" placeholder="City"></div>
+    <div class="col-md-3"><input class="form-control" name="language" placeholder="Languages"></div>
+    <div class="col-md-4"><input class="form-control" name="category" placeholder="Type (for example College counsellor)"></div>
+    <div class="col-md-4"><input class="form-control" type="date" name="verified_on" aria-label="Checked on"></div>
+    <div class="col-md-4"><button class="btn-tide w-100" type="submit">Add helpline</button></div>
+  </form>
+</div>
+
+<div class="ss-card">
+  <h2 class="h4">Suggestions</h2>
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Title</th><th>Type</th><th>Moods</th><th></th></tr></thead>
+      <tbody>
+      {% for r in recs %}
+        <tr>
+          <td>{{ r['title'] }}</td>
+          <td>{{ rec_types.get(r['type'], r['type']) }}</td>
+          <td>{{ r['mood_min'] }} to {{ r['mood_max'] }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('admin_rec_delete', item_id=r['id']) }}" onsubmit="return confirm('Remove this suggestion?');">
+              <button class="btn-quiet py-1" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3 class="h5 mt-3">Add a suggestion</h3>
+  <form method="post" action="{{ url_for('admin_rec_add') }}" class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="title" placeholder="Title" required></div>
+    <div class="col-md-3">
+      <select class="form-select" name="type" aria-label="Type" required>
+        {% for key, label in rec_types.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <select class="form-select" name="mood_min" aria-label="Lowest mood">{% for n in range(1, 6) %}<option value="{{ n }}">From {{ n }}</option>{% endfor %}</select>
+      <select class="form-select" name="mood_max" aria-label="Highest mood">{% for n in range(5, 0, -1) %}<option value="{{ n }}">To {{ n }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Short description" required></textarea></div>
+    <div class="col-md-9"><input class="form-control" name="link" placeholder="Link (optional): https://... or /relax"></div>
+    <div class="col-md-3"><button class="btn-tide w-100" type="submit">Add suggestion</button></div>
+  </form>
+</div>
+{% endblock %}

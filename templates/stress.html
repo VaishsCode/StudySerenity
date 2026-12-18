@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Stress check | StudySerenity{% endblock %}
+{% block content %}
+<div class="ss-card" style="max-width: 760px; margin: 1rem auto;">
+  <h1 class="h2 mb-1">Stress check</h1>
+  <p class="text-soft">Four questions about the past month. Answer quickly and go with your first feeling.</p>
+  <form method="post" novalidate>
+    {% for text, _reverse in questions %}
+    {% set qi = loop.index0 %}
+    <fieldset class="mb-4">
+      <legend class="fs-6 fw-bold">{{ loop.index }}. {{ text }}</legend>
+      <div class="likert mt-2">
+        {% for label in options %}
+          <input type="radio" name="q{{ qi }}" id="q{{ qi }}_{{ loop.index0 }}" value="{{ loop.index0 }}" {{ 'checked' if form.get('q' ~ qi) == (loop.index0|string) }}>
+          <label for="q{{ qi }}_{{ loop.index0 }}">{{ label }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <button class="btn-tide" type="submit">See my result</button>
+  </form>
+  <hr class="my-4">
+  <p class="text-soft small mb-0">Based on the four-item Perceived Stress Scale (Cohen, Kamarck and Mermelstein, 1983). This is a screening aid, not a diagnosis. The bands used here are a simple guide for self-awareness.</p>
+</div>
+{% endblock %}

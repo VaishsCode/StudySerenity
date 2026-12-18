@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in | StudySerenity{% endblock %}
+{% block content %}
+<div class="ss-card ss-form-card">
+  <h1 class="h2 mb-1">Welcome back</h1>
+  <p class="text-soft">Log in to continue your check-ins.</p>
+  <form method="post" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control" id="email" name="email" type="email" autocomplete="email" value="{{ form.get('email', '') }}" required>
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn-tide w-100" type="submit">Log in</button>
+  </form>
+  <p class="text-center mt-3 mb-0 text-soft">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

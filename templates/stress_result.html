@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Your stress result | StudySerenity{% endblock %}
+{% block content %}
+<div style="max-width: 760px; margin: 1rem auto;">
+  <div class="ss-card mb-4">
+    <p class="text-soft mb-1">Your stress check from {{ check['entry_date'] }}</p>
+    <div class="d-flex align-items-baseline gap-3 flex-wrap">
+      <div class="score-big">{{ check['total_score'] }}<span class="fs-5 text-soft"> / 16</span></div>
+      <h1 class="h3 mb-0">{{ check['level'] }} stress</h1>
+    </div>
+    <p class="mt-3">
+      {% if check['level'] == 'Lower' %}
+        You are feeling fairly in control of things. Keep up whatever routines are helping, like sleep, movement and time with people you like.
+      {% elif check['level'] == 'Moderate' %}
+        You are carrying a fair amount. Small, regular breaks, steady sleep and talking things through can make the load lighter.
+      {% else %}
+        You are under quite a lot of pressure at the moment. Please be gentle with yourself, try the breathing exercise, and think about talking to someone you trust or a counsellor.
+      {% endif %}
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn-tide text-decoration-none" href="{{ url_for('relax') }}">Try a breathing exercise</a>
+      <a class="btn-quiet text-decoration-none" href="{{ url_for('suggestions') }}">See ideas</a>
+      {% if check['level'] == 'Higher' %}
+      <a class="btn-quiet text-decoration-none" href="{{ url_for('helplines') }}">Find a helpline</a>
+      {% endif %}
+    </div>
+    <p class="text-soft small mt-4 mb-0">This is a screening aid and not a diagnosis. If stress is affecting your daily life, please speak to a professional.</p>
+  </div>
+
+  {% if history|length > 1 %}
+  <div class="ss-card">
+    <h2 class="h5">Recent checks</h2>
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Score</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr><td>{{ h['entry_date'] }}</td><td>{{ h['total_score'] }} / 16</td><td>{{ h['level'] }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}StudySerenity: calm minds, better learning{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-7">
+      <h1>A quiet place to check in with yourself during the study grind</h1>
+      <p class="lead mt-3">Log how you feel in ten seconds, see how your mood and sleep move together, and get small, kind ideas for the moment you are in.</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn-tide text-decoration-none" href="{{ url_for('register') }}">Create a free account</a>
+        <a class="btn-quiet text-decoration-none" href="{{ url_for('relax') }}">Try a breathing exercise</a>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="breath-wrap" aria-hidden="true">
+        <div class="breath"><span class="b-in">Breathe in</span><span class="b-out">Breathe out</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-5 mt-2">
+  <div class="col-lg-7">
+    <h2>What you can do here</h2>
+    <ul class="feature-list mt-3">
+      <li><strong>Log your mood and sleep.</strong> Pick a stone, note your sleep, add a line if you like.</li>
+      <li><strong>See your pattern.</strong> A simple chart shows how your mood follows your sleep over two weeks.</li>
+      <li><strong>Get ideas that fit.</strong> Music, breathing, a doodle or a tiny task, chosen for how you feel today.</li>
+      <li><strong>Check your stress.</strong> Four short questions give a quick, private read on the past month.</li>
+      <li><strong>Find help fast.</strong> Verified national helplines are one click away on every page.</li>
+    </ul>
+  </div>
+  <div class="col-lg-5">
+    <div class="ss-panel">
+      <h3>Your data stays yours</h3>
+      <p class="mb-0 text-soft">Your account is password protected, and other users never see your entries. StudySerenity supports everyday wellbeing and is not a substitute for professional care.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

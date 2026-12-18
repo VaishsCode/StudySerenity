@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Helplines | StudySerenity{% endblock %}
+{% block content %}
+<h1 class="h2">Helplines</h1>
+<p class="text-soft">If you or someone you know is struggling, these services are free to contact. Numbers can change, so check the date each one was verified.</p>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+  <div class="col-sm-4">
+    <label class="form-label" for="category">Type</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">All types</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4">
+    <label class="form-label" for="language">Language</label>
+    <input class="form-control" id="language" name="language" type="text" value="{{ language }}" placeholder="For example Hindi">
+  </div>
+  <div class="col-sm-4 d-flex gap-2">
+    <button class="btn-tide" type="submit">Filter</button>
+    <a class="btn-quiet text-decoration-none" href="{{ url_for('helplines') }}">Clear</a>
+  </div>
+</form>
+
+{% if rows %}
+<div class="ss-card">
+  <div class="table-scroll">
+    <table class="table mb-0">
+      <thead><tr><th>Service</th><th>Phone</th><th>Where</th><th>Languages</th><th>Type</th><th>Checked on</th></tr></thead>
+      <tbody>
+      {% for h in rows %}
+        <tr>
+          <td class="fw-bold">{{ h['name'] }}</td>
+          <td class="text-nowrap"><a href="tel:{{ h['phone'].split(' ')[0].replace('-', '') }}">{{ h['phone'] }}</a></td>
+          <td>{{ h['city'] }}</td>
+          <td>{{ h['language'] }}</td>
+          <td>{{ h['category'] }}</td>
+          <td>{{ h['verified_on'] or 'Not recorded' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="ss-card text-center py-4">
+  <h2 class="h4">No helplines match those filters</h2>
+  <p class="text-soft mb-3">Try clearing the filters. Tele-MANAS (14416) is available in about 20 languages.</p>
+  <a class="btn-quiet text-decoration-none" href="{{ url_for('helplines') }}">Clear filters</a>
+</div>
+{% endif %}
+
+<div class="ss-panel mt-4">
+  <h2 class="h5">Your college or city</h2>
+  <p class="mb-0 text-soft">Your college counsellor or a local counsellor can be added here by the admin, so students can find on-campus help too.
+  {% if g.user and g.user['is_admin'] %}<a href="{{ url_for('admin') }}">Add one in the admin panel.</a>{% endif %}</p>
+</div>
+{% endblock %}
