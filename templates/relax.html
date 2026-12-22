@@ -4,18 +4,22 @@
 <div class="row g-5 align-items-start">
   <div class="col-lg-6">
     <h1 class="h2">Box breathing</h1>
-    <p class="text-soft">Breathe with the circle. Each step lasts four seconds: in, hold, out, hold. Do it for four rounds, about a minute. If you feel dizzy, stop and breathe normally.</p>
+    <p class="text-soft">Follow the circle and the words. Each step lasts four seconds: breathe in, hold, breathe out, hold. Do four rounds, about one minute. If you feel dizzy, stop and breathe normally.</p>
+
     <div class="box-breath-wrap">
-      <div class="box-breath" id="boxBreath" aria-live="polite">
-        <span class="idle">Ready?</span>
-        <span class="q1">Breathe in</span>
-        <span class="q2">Hold</span>
-        <span class="q3">Breathe out</span>
-        <span class="q4">Hold</span>
+      <div class="bb-stage">
+        <div class="bb-circle" id="bbCircle"></div>
+        <div class="bb-text">
+          <div class="bb-label" id="bbLabel" aria-live="polite">Ready?</div>
+          <div class="bb-count" id="bbCount" aria-hidden="true"></div>
+        </div>
       </div>
     </div>
+
+    <p class="bb-round text-soft" id="bbRound">Four rounds, about one minute</p>
     <div class="d-flex gap-2 justify-content-center">
-      <button class="btn-tide" type="button" id="toggleBreath">Start</button>
+      <button class="btn-tide" type="button" id="bbToggle">Start</button>
+      <button class="btn-quiet" type="button" id="bbReset" hidden>Reset</button>
     </div>
   </div>
 
@@ -42,11 +46,106 @@
 
 {% block scripts %}
 <script>
-  const circle = document.getElementById('boxBreath');
-  const btn = document.getElementById('toggleBreath');
-  btn.addEventListener('click', () => {
-    const running = circle.classList.toggle('running');
-    btn.textContent = running ? 'Pause' : 'Start';
+  // Box breathing guide. One timer ticks once per second and decides what the
+  // circle, the words and the countdown should show. (The earlier version tried
+  // to time everything with CSS animations, which drifted out of sync.)
+  const PHASES = [
+    { text: 'Breathe in',  scale: 1,    moves: true  },
+    { text: 'Hold',        scale: 1,    moves: false },
+    { text: 'Breathe out', scale: 0.72, moves: true  },
+    { text: 'Hold',        scale: 0.72, moves: false }
+  ];
+  const SECONDS_PER_STEP = 4;
+  const TOTAL_ROUNDS = 4;
+
+  const circle   = document.getElementById('bbCircle');
+  const labelEl  = document.getElementById('bbLabel');
+  const countEl  = document.getElementById('bbCount');
+  const roundEl  = document.getElementById('bbRound');
+  const toggleBtn = document.getElementById('bbToggle');
+  const resetBtn  = document.getElementById('bbReset');
+
+  let timer = null;
+  let step = 0;                    // which phase (0 to 3)
+  let secondsLeft = SECONDS_PER_STEP;
+  let round = 1;
+  let started = false;             // has the exercise begun (and not finished)?
+
+  // Show the current phase. Moving phases glide the circle over the seconds left.
+  function render() {
+    const phase = PHASES[step];
+    labelEl.textContent = phase.text;
+    countEl.textContent = secondsLeft;
+    roundEl.textContent = 'Round ' + round + ' of ' + TOTAL_ROUNDS;
+    circle.style.transitionDuration = phase.moves ? secondsLeft + 's' : '0s';
+    circle.style.transform = 'scale(' + phase.scale + ')';
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    if (secondsLeft === 0) {
+      step += 1;
+      secondsLeft = SECONDS_PER_STEP;
+      if (step === PHASES.length) {
+        step = 0;
+        round += 1;
+        if (round > TOTAL_ROUNDS) { finish(); return; }
+      }
+    }
+    render();
+  }
+
+  function start() {
+    started = true;
+    resetBtn.hidden = false;
+    toggleBtn.textContent = 'Pause';
+    // Restore the glide if we are resuming from a pause (see pause()).
+    void circle.offsetWidth;
+    render();
+    timer = setInterval(tick, 1000);
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    // Freeze the circle exactly where it is right now.
+    const current = getComputedStyle(circle).transform;
+    circle.style.transitionDuration = '0s';
+    circle.style.transform = current;
+    toggleBtn.textContent = 'Resume';
+  }
+
+  function finish() {
+    clearInterval(timer);
+    timer = null;
+    started = false;
+    labelEl.textContent = 'Well done';
+    countEl.textContent = '';
+    roundEl.textContent = 'Notice how you feel now.';
+    circle.style.transitionDuration = '2s';
+    circle.style.transform = 'scale(0.86)';
+    toggleBtn.textContent = 'Go again';
+    resetBtn.hidden = true;
+    step = 0; round = 1; secondsLeft = SECONDS_PER_STEP;
+  }
+
+  function reset() {
+    clearInterval(timer);
+    timer = null;
+    started = false;
+    step = 0; round = 1; secondsLeft = SECONDS_PER_STEP;
+    labelEl.textContent = 'Ready?';
+    countEl.textContent = '';
+    roundEl.textContent = 'Four rounds, about one minute';
+    circle.style.transitionDuration = '1s';
+    circle.style.transform = 'scale(0.72)';
+    toggleBtn.textContent = 'Start';
+    resetBtn.hidden = true;
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    if (timer) { pause(); } else { start(); }
   });
+  resetBtn.addEventListener('click', reset);
 </script>
 {% endblock %}

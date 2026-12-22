@@ -22,7 +22,14 @@ The database file `studyserenity.db` is created automatically on first run and f
 
 **The first account you register becomes the admin** (it unlocks the Admin page).
 
+## Run the tests
 
+```
+python test_app.py
+```
+
+72 checks cover registration, login, privacy between users, mood CRUD, the recommendation
+rules, the stress score, helplines and the admin panel. Tests use a temporary database.
 
 ## Features
 

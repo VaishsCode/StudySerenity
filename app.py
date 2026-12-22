@@ -14,6 +14,7 @@ Everything lives in this one file so it is easy to read top to bottom:
 """
 import os
 import random
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from functools import wraps
@@ -104,6 +105,10 @@ CREATE TABLE IF NOT EXISTS user_feedback (
     created_at        TEXT NOT NULL,
     UNIQUE (user_id, recommendation_id)
 );
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
 CREATE TABLE IF NOT EXISTS helplines (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT NOT NULL,
@@ -116,36 +121,8 @@ CREATE TABLE IF NOT EXISTS helplines (
 """
 
 
-def spotify(query):
-    """Link to a Spotify search page (no API key needed)."""
-    return "https://open.spotify.com/search/" + query.replace(" ", "%20")
-
-
 # (title, type, description, link, mood_min, mood_max)
 SEED_RECOMMENDATIONS = [
-    # Music
-    # Music
-    ("Gentle piano to settle your mind", "music",
-     "Slow instrumental piano, for example Ludovico Einaudi or Max Richter. "
-     "Give it five quiet minutes with your eyes closed.",
-     spotify("Ludovico Einaudi"), 1, 2),
-    ("Ambient sound for calm", "music",
-     "Ambient music like Brian Eno has no sharp beats and nothing to follow. "
-     "Let it run in the background while you rest.",
-     spotify("Brian Eno ambient"), 1, 3),
-    ("Lo-fi beats for focus", "music",
-     "Steady, wordless lo-fi to sit down and start studying.",
-     spotify("lofi beats"), 2, 4),
-    ("Personal playlist 1", "music",
-     "Your saved Spotify playlist for whenever you want something familiar.",
-     "https://open.spotify.com/playlist/7uQG9XEXBODaHugiHrCw0g?si=9706556eadfb4c40", 2, 5),
-    ("Personal playlist 2", "music",
-     "Your saved Spotify playlist for shifting the mood.",
-     "https://open.spotify.com/playlist/0RJfgXMkR6ypQVtbBUX2M6?si=4fd2faf15cc648a2", 2, 5),
-    ("Personal playlist 3", "music",
-     "Your saved Spotify playlist for an easy listen.",
-     "https://open.spotify.com/playlist/20LjYwDmRTEhVbhvX5Btit?si=d7dc464f36d14274", 3, 5),
-
     # Breathing
     ("Box breathing", "breathing",
      "Breathe in for 4, hold for 4, breathe out for 4, hold for 4. "
@@ -229,6 +206,54 @@ SEED_RECOMMENDATIONS = [
      "you will deal with it tomorrow.", "", 1, 5),
 ]
 
+# Music: the creator's own public Spotify playlists. They show as an embedded
+# player. Mood ranges: 1 = very low ... 5 = great.
+PLAYLIST_RECOMMENDATIONS = [
+    ("Just Move", "music",
+     "Bollywood dance songs. Stand up, play one track and move however you "
+     "like. A few minutes of movement can lift a flat mood.",
+     "https://open.spotify.com/playlist/7uQG9XEXBODaHugiHrCw0g", 2, 5),
+    ("The Whole Point", "music",
+     "A playlist full of life. Press play and let it keep you company during "
+     "a study session or a break.",
+     "https://open.spotify.com/playlist/0RJfgXMkR6ypQVtbBUX2M6", 2, 5),
+    ("Rhythm & Beats", "music",
+     "English songs with a steady beat. Good for settling into a task or "
+     "getting started when motivation is low.",
+     "https://open.spotify.com/playlist/20LjYwDmRTEhVbhvX5Btit", 3, 5),
+]
+
+
+def spotify_search(query):
+    """Link to a Spotify search page (no API key and no playlist ID needed)."""
+    return "https://open.spotify.com/search/" + query.replace(" ", "%20")
+
+
+# More music for calm, focus and good days. These open Spotify search results.
+EXTRA_MUSIC = [
+    ("Peaceful piano", "music",
+     "Slow, gentle solo piano with no words to follow. Composers such as "
+     "Ludovico Einaudi and Max Richter are a good place to start.",
+     spotify_search("Peaceful Piano"), 1, 3),
+    ("Ambient calm", "music",
+     "Soft, drifting sound with no sharp beats, for example Brian Eno's "
+     "ambient albums. Let it run quietly while you rest.",
+     spotify_search("Brian Eno ambient"), 1, 3),
+    ("Soft voice, slow songs", "music",
+     "Quiet, warm vocals such as Norah Jones. Easy company when you want "
+     "music but not noise.", spotify_search("Norah Jones"), 1, 3),
+    ("Lo-fi beats for focus", "music",
+     "Steady, wordless lo-fi to help you sit down and start studying.",
+     spotify_search("lofi beats"), 2, 4),
+    ("Jazz to study by", "music",
+     "Relaxed instrumental jazz that stays in the background. Spotify's "
+     "Jazz Relax playlist is a good start.",
+     spotify_search("Jazz Relax"), 3, 4),
+    ("Sunny acoustic", "music",
+     "Easygoing acoustic songs such as Jack Johnson for a good day.",
+     spotify_search("Jack Johnson"), 4, 5),
+]
+
 # (name, phone, city, language, category, verified_on)
 SEED_HELPLINES = [
     ("Tele-MANAS (national mental health helpline)",
@@ -258,15 +283,47 @@ def close_db(_error):
         db.close()
 
 
+def apply_music_upgrade(db):
+    """
+    One-time upgrade of the music suggestions (remembered in the meta table,
+    so a restart never undoes what an admin removes later):
+      * remove the old artist-search items,
+      * replace any saved copy of the personal playlists (even one with a
+        "?si=..." share link) with the clean version,
+      * make sure the extra picks exist.
+    Users, mood entries and feedback are not touched.
+    """
+    if db.execute("SELECT 1 FROM meta WHERE key = 'music_v2'").fetchone():
+        return
+    db.execute("DELETE FROM recommendations WHERE type = 'music' "
+               "AND link LIKE 'https://open.spotify.com/search/%'")
+    for rec in PLAYLIST_RECOMMENDATIONS:
+        # Also catches copies saved with a tracking part such as "?si=abc".
+        db.execute("DELETE FROM recommendations WHERE link LIKE ?",
+                   (rec[3] + "%",))
+    for rec in PLAYLIST_RECOMMENDATIONS + EXTRA_MUSIC:
+        if not db.execute("SELECT 1 FROM recommendations WHERE link = ?",
+                          (rec[3],)).fetchone():
+            db.execute(
+                "INSERT INTO recommendations "
+                "(title, type, description, link, mood_min, mood_max) "
+                "VALUES (?, ?, ?, ?, ?, ?)", rec)
+    db.execute("INSERT INTO meta (key, value) VALUES ('music_v2', '1')")
+
+
 def init_db():
     """Create tables if needed and fill the content tables on first run."""
     db = sqlite3.connect(app.config["DATABASE"])
+    db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
-    if db.execute("SELECT COUNT(*) FROM recommendations").fetchone()[0] == 0:
+    fresh = db.execute(
+        "SELECT COUNT(*) FROM recommendations").fetchone()[0] == 0
+    if fresh:
         db.executemany(
             "INSERT INTO recommendations "
             "(title, type, description, link, mood_min, mood_max) "
             "VALUES (?, ?, ?, ?, ?, ?)", SEED_RECOMMENDATIONS)
+    apply_music_upgrade(db)
     if db.execute("SELECT COUNT(*) FROM helplines").fetchone()[0] == 0:
         db.executemany(
             "INSERT INTO helplines "
@@ -299,6 +356,21 @@ def load_logged_in_user():
 def inject_template_globals():
     return {"mood_labels": MOOD_LABELS, "rec_types": REC_TYPES,
             "today": date.today().isoformat()}
+
+
+SPOTIFY_LINK = re.compile(
+    r"^https://open\.spotify\.com/(playlist|album|track|episode|show)/"
+    r"([A-Za-z0-9]+)")
+
+
+@app.template_filter("spotify_embed")
+def spotify_embed(link):
+    """Turn a normal Spotify share link into the address used for the player."""
+    match = SPOTIFY_LINK.match(link or "")
+    if not match:
+        return ""
+    return "https://open.spotify.com/embed/%s/%s?utm_source=generator" % (
+        match.group(1), match.group(2))
 
 
 def login_required(view):

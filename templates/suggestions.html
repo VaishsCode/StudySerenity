@@ -22,11 +22,19 @@
       <div class="rec-type">{{ rec_types.get(r['type'], r['type']) }}</div>
       <h2 class="h4 rec-title">{{ r['title'] }}</h2>
       <p class="mb-2">{{ r['description'] }}</p>
-      {% if r['link'] %}
+      {% set embed = r['link']|spotify_embed if r['link'] else '' %}
+      {% if embed %}
+        <iframe class="spotify-embed" src="{{ embed }}" width="100%" height="152" frameborder="0"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy" title="{{ r['title'] }} on Spotify"></iframe>
+        <a class="btn-link-quiet d-inline-block mb-2" href="{{ r['link'] }}" target="_blank" rel="noopener noreferrer">Open in Spotify</a>
+      {% elif r['link'] %}
         {% if r['link'].startswith('/') %}
           <a class="btn-quiet text-decoration-none d-inline-block mb-2" href="{{ r['link'] }}">Open guide</a>
+        {% elif 'open.spotify.com/search/' in r['link'] %}
+          <a class="btn-quiet text-decoration-none d-inline-block mb-2" href="{{ r['link'] }}" target="_blank" rel="noopener noreferrer">Search on Spotify</a>
         {% else %}
-          <a class="btn-quiet text-decoration-none d-inline-block mb-2" href="{{ r['link'] }}" target="_blank" rel="noopener noreferrer">Open on Spotify</a>
+          <a class="btn-quiet text-decoration-none d-inline-block mb-2" href="{{ r['link'] }}" target="_blank" rel="noopener noreferrer">Open link</a>
         {% endif %}
       {% endif %}
       <form method="post" action="{{ url_for('feedback', rec_id=r['id']) }}" class="d-flex flex-wrap align-items-center gap-2">
