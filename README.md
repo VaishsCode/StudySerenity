@@ -3,33 +3,9 @@
 A web-based student wellbeing companion: mood and sleep tracking, a stress self-check,
 mood-based calming suggestions, breathing exercises and a helpline directory.
 
+**Live Demo:** https://studyserenity.onrender.com
+
 **Stack:** Python, Flask, SQLite (built-in `sqlite3`), Bootstrap 5, Chart.js.
-
-## Run it (Windows PowerShell)
-
-```
-cd StudySerenity
-python -m venv venv
-venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python app.py
-```
-
-Open http://127.0.0.1:5001
-
-The database file `studyserenity.db` is created automatically on first run and filled with
-30+ suggestions and the verified national helplines.
-
-**The first account you register becomes the admin** (it unlocks the Admin page).
-
-## Run the tests
-
-```
-python test_app.py
-```
-
-72 checks cover registration, login, privacy between users, mood CRUD, the recommendation
-rules, the stress score, helplines and the admin panel. Tests use a temporary database.
 
 ## Features
 
@@ -42,7 +18,7 @@ rules, the stress score, helplines and the admin panel. Tests use a temporary da
 | Stress check | 4-question Perceived Stress Scale, scored 0 to 16 |
 | Relax | Animated box-breathing guide and other quick exercises |
 | Helplines | Filterable directory. Tele-MANAS and KIRAN verified on 21 Nov 2026 |
-| Admin | Add or remove helplines and suggestions |
+| Admin | Add or remove helplines and suggestions (first registered account becomes admin) |
 
 ## Safety notes
 
